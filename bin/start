@@ -1,6 +1,10 @@
 #!/bin/bash
 set -e
 
+# Apply pending database migrations (no-op when there are none). Runs here because Fly
+# starts this script, so docker-entrypoint's db:prepare never fires.
+bundle exec rails db:migrate
+
 # Start clockwork in background on the same machine as the database
 bundle exec clockwork config/clock.rb &
 

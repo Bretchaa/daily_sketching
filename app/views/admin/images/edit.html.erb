@@ -10,6 +10,10 @@
       <img src="<%= @image.url %>" style="width: 100%; height: 100%; object-fit: contain; object-position: center;">
     </div>
 
+    <% if @image.errors.any? %>
+      <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: #dc2626;" class="font-sans"><%= @image.errors.full_messages.to_sentence %></div>
+    <% end %>
+
     <%= form_with url: admin_image_path(@image), method: :patch do |f| %>
 
       <%# Category %>
@@ -31,6 +35,8 @@
                style="font-family: inherit; font-size: 0.9rem; padding: 0.6rem 0.85rem; border: 1.5px solid #e2ddd8; border-radius: 0.75rem; background: white; color: #1a1a1a; width: 100%; box-sizing: border-box;" oninput="syncChips()">
         <div id="tag-suggestions" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem;"></div>
       </div>
+
+      <%= render "license_fields", image: @image %>
 
       <button type="submit" class="btn btn-black btn-lg w-full rounded-2xl font-sans">Save changes</button>
       <%= link_to "Cancel", admin_images_path(theme: @image.theme), style: "display: block; text-align: center; margin-top: 0.85rem; font-size: 0.85rem; color: #aaa; text-decoration: none;", class: "font-sans" %>

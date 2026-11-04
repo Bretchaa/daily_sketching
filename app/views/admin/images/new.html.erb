@@ -39,7 +39,7 @@
         <select name="pose_image[theme]" id="theme-select" onchange="refreshSuggestions()"
                 style="font-family: inherit; font-size: 0.9rem; padding: 0.6rem 0.85rem; border: 1.5px solid #e2ddd8; border-radius: 0.75rem; background: white; color: #1a1a1a; width: 100%;">
           <% PoseImage::THEMES.each do |t| %>
-            <option value="<%= t %>"><%= t.tr("_", " ").capitalize %></option>
+            <option value="<%= t %>" <%= "selected" if @image.theme == t %>><%= t.tr("_", " ").capitalize %></option>
           <% end %>
         </select>
       </div>
@@ -47,10 +47,12 @@
       <%# Tags %>
       <div style="margin-bottom: 2rem;">
         <label class="font-sans" style="display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; margin-bottom: 0.5rem;">Tags <span style="font-weight: 400;">(comma-separated)</span></label>
-        <input type="text" id="tag-input" name="pose_image[tags]" placeholder="e.g. gesture, woman, dog"
+        <input type="text" id="tag-input" name="pose_image[tags]" value="<%= @image.tags_array.join(", ") %>" placeholder="e.g. gesture, woman, dog"
                style="font-family: inherit; font-size: 0.9rem; padding: 0.6rem 0.85rem; border: 1.5px solid #e2ddd8; border-radius: 0.75rem; background: white; color: #1a1a1a; width: 100%; box-sizing: border-box;" oninput="syncChips()">
         <div id="tag-suggestions" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem;"></div>
       </div>
+
+      <%= render "license_fields", image: @image %>
 
       <button type="submit" id="submit-btn" class="btn btn-black btn-lg w-full rounded-2xl font-sans">
         Upload all

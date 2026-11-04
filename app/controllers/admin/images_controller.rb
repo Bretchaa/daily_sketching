@@ -34,6 +34,13 @@ class Admin::ImagesController < Admin::BaseController
     theme = params.dig(:pose_image, :theme)
     tags  = normalize_tags(params.dig(:pose_image, :tags))
 
+    # Check the license/credit once for the whole batch, before anything is uploaded
+    @image = PoseImage.new(theme: theme, tags: tags, path: "batch-check", **license_params)
+    unless @image.valid?
+      flash.now[:error] = "Nothing uploaded: #{@image.errors.full_messages.to_sentence}. Please select the files again."
+      render :new, status: :unprocessable_entity and return
+    end
+
     succeeded = 0
     failures  = []
 
@@ -46,6 +53,7 @@ class Admin::ImagesController < Admin::BaseController
         PoseImage.find_or_create_by!(path: key) do |img|
           img.theme = theme
           img.tags  = tags
+          img.assign_attributes(license_params)
         end
         succeeded += 1
       rescue => e
@@ -65,6 +73,7 @@ class Admin::ImagesController < Admin::BaseController
     @image = PoseImage.find(params[:id])
     @image.theme = params.dig(:pose_image, :theme)
     @image.tags  = normalize_tags(params.dig(:pose_image, :tags))
+    @image.assign_attributes(license_params)
 
     if @image.save
       redirect_to admin_images_path(theme: @image.theme), notice: "Updated."
@@ -119,6 +128,10 @@ class Admin::ImagesController < Admin::BaseController
   end
 
   private
+
+  def license_params
+    params.fetch(:pose_image, {}).permit(:license, :author_name, :author_url).to_h.symbolize_keys
+  end
 
   def normalize_tags(raw)
     raw.to_s.split(",").map(&:strip).reject(&:empty?).join(",")

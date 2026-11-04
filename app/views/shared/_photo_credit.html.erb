@@ -1,0 +1,11 @@
+<%# "Photo by <artist>" for CC BY 3.0 poses. Top-left on every screen, mirroring the "2 / 4" counter top-right. %>
+<% if credit %>
+  <style>
+    .photo-credit { position: fixed; top: 1.25rem; left: 1.75rem; z-index: 1; line-height: 1.5rem; font-size: 0.8rem; color: rgba(255,255,255,0.45); text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+    .photo-credit a { color: rgba(255,255,255,0.7); text-decoration: none; }
+    .photo-credit a:hover { text-decoration: underline; }
+  </style>
+  <p class="photo-credit font-sans">
+    Photo by <%= link_to credit.author_name, credit.author_url, target: "_blank", rel: "noopener" %>
+  </p>
+<% end %>

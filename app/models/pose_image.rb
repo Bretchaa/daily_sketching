@@ -13,8 +13,34 @@ class PoseImage < ApplicationRecord
   # Compared ignoring case, hyphens and underscores (files are named "Reference-Pictures_...").
   HIDDEN_FILENAME_PREFIXES = %w[Reference-Pictures].freeze
 
+  # CC BY 3.0 photos must credit the artist: "Photo by <author_name>" linking to author_url
+  LICENSES = { "cc0" => "CC0", "cc_by_3" => "CC BY 3.0" }.freeze
+
   validates :theme, presence: true, inclusion: { in: THEMES }
   validates :path,  presence: true, uniqueness: true
+  validates :license, inclusion: { in: LICENSES.keys }
+  with_options if: :requires_credit? do
+    validates :author_name, presence: true
+    validates :author_url, presence: true, format: { with: %r{\Ahttps?://\S+\z}, message: "must start with http:// or https://" }
+  end
+
+  normalizes :author_name, :author_url, with: ->(value) { value.strip.presence }
+  before_validation :clear_credit_unless_required
+
+  def requires_credit?
+    license == "cc_by_3"
+  end
+
+  def license_label
+    LICENSES[license]
+  end
+
+  # The photo behind a pose URL, when it needs a "Photo by" credit (CC BY); nil otherwise
+  def self.needing_credit_for(url)
+    return if url.blank?
+    image = find_by(path: url.delete_prefix("#{DailyPicker::R2_BASE_URL}/"))
+    image if image&.requires_credit?
+  end
 
   def tags_array
     tags.to_s.split(",").map(&:strip).reject(&:empty?)
@@ -38,5 +64,14 @@ class PoseImage < ApplicationRecord
 
   def url
     "#{DailyPicker::R2_BASE_URL}/#{path}"
+  end
+
+  private
+
+  # A CC0 photo never carries a credit, even if the fields were filled before switching
+  def clear_credit_unless_required
+    return if requires_credit?
+    self.author_name = nil
+    self.author_url = nil
   end
 end

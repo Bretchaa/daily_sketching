@@ -67,6 +67,7 @@ class PracticeController < ApplicationController
     rng  = Random.new(seed)
 
     @pose_url         = "#{DailyPicker::R2_BASE_URL}/#{paths.sample(random: rng)}"
+    @photo_credit     = PoseImage.needing_credit_for(@pose_url)
     @duration_seconds = session[:practice_duration].to_i
     @show_countdown   = @step == 1
   end

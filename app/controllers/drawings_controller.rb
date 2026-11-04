@@ -92,6 +92,7 @@ class DrawingsController < ApplicationController
     end
 
     @pose_url = pose.image_url
+    @photo_credit = PoseImage.needing_credit_for(@pose_url)
     @duration_seconds = pose.duration_seconds
     @next_step = @step + 1
     @prev_step = @step > 1 ? @step - 1 : nil

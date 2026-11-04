@@ -92,6 +92,20 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "a CC BY pose shows 'Photo by' with the artist link, a CC0 pose shows no credit" do
+    path = "poses/figures/credited.jpg"
+    PoseImage.create!(theme: "figures", path: path, license: "cc_by_3", author_name: "Jane Doe", author_url: "https://janedoe.com")
+    @poses[0].update!(image_url: "#{DailyPicker::R2_BASE_URL}/#{path}")
+    start_session
+
+    get draw_path(step: 1)
+    assert_select ".photo-credit", text: "Photo by Jane Doe"
+    assert_select ".photo-credit a[href='https://janedoe.com'][target='_blank']"
+
+    get draw_path(step: 2)
+    assert_select ".photo-credit", count: 0
+  end
+
   test "GET /draw/1 shows countdown overlay" do
     start_session
     get draw_path(step: 1)
