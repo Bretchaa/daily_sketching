@@ -92,8 +92,8 @@
                 <% img.tags_array.each do |tag| %>
                   <span style="font-size:0.65rem;background:#e8f4e8;color:#2d6a2d;padding:0.1rem 0.4rem;border-radius:999px;" class="font-sans"><%= tag %></span>
                 <% end %>
-                <% if img.requires_credit? %>
-                  <span style="font-size:0.65rem;background:#fdf0e1;color:#9a5a12;padding:0.1rem 0.4rem;border-radius:999px;" class="font-sans" title="<%= img.author_url %>">CC BY · <%= img.author_name %></span>
+                <% if img.cc_by? %>
+                  <span style="font-size:0.65rem;background:#fdf0e1;color:#9a5a12;padding:0.1rem 0.4rem;border-radius:999px;" class="font-sans" title="<%= img.author_url %>">CC BY · <%= img.credit_on_photo? ? "credit on photo" : img.author_name %></span>
                 <% end %>
               </div>
               <div class="card-actions" style="display:flex;gap:0.4rem;">

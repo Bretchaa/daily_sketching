@@ -13,7 +13,8 @@ class PoseImage < ApplicationRecord
   # Compared ignoring case, hyphens and underscores (files are named "Reference-Pictures_...").
   HIDDEN_FILENAME_PREFIXES = %w[Reference-Pictures].freeze
 
-  # CC BY 3.0 photos must credit the artist: "Photo by <author_name>" linking to author_url
+  # CC BY 3.0 photos must credit the artist: either printed on the photo itself (credit_on_photo),
+  # or on screen as "Photo by <author_name>" linking to author_url
   LICENSES = { "cc0" => "CC0", "cc_by_3" => "CC BY 3.0" }.freeze
 
   validates :theme, presence: true, inclusion: { in: THEMES }
@@ -27,8 +28,13 @@ class PoseImage < ApplicationRecord
   normalizes :author_name, :author_url, with: ->(value) { value.strip.presence }
   before_validation :clear_credit_unless_required
 
-  def requires_credit?
+  def cc_by?
     license == "cc_by_3"
+  end
+
+  # True when we must show the on-screen "Photo by" credit ourselves
+  def requires_credit?
+    cc_by? && !credit_on_photo?
   end
 
   def license_label
@@ -68,8 +74,9 @@ class PoseImage < ApplicationRecord
 
   private
 
-  # A CC0 photo never carries a credit, even if the fields were filled before switching
+  # Only an on-screen credit needs artist details; "printed on photo" only means something for CC BY
   def clear_credit_unless_required
+    self.credit_on_photo = false unless cc_by?
     return if requires_credit?
     self.author_name = nil
     self.author_url = nil

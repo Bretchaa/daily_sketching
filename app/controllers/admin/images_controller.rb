@@ -130,7 +130,7 @@ class Admin::ImagesController < Admin::BaseController
   private
 
   def license_params
-    params.fetch(:pose_image, {}).permit(:license, :author_name, :author_url).to_h.symbolize_keys
+    params.fetch(:pose_image, {}).permit(:license, :credit_on_photo, :author_name, :author_url).to_h.symbolize_keys
   end
 
   def normalize_tags(raw)

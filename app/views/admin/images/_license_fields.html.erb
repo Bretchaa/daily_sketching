@@ -1,7 +1,7 @@
-<%# License + artist credit. Artist fields only show (and are required) for CC BY 3.0. %>
+<%# License + artist credit. For CC BY 3.0: either the credit is printed on the photo, or we show
+    "Photo by <artist>" on screen, which needs the artist name and link. %>
 <% label_style = "display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; margin-bottom: 0.5rem;" %>
 <% input_style = "font-family: inherit; font-size: 0.9rem; padding: 0.6rem 0.85rem; border: 1.5px solid #e2ddd8; border-radius: 0.75rem; background: white; color: #1a1a1a; width: 100%; box-sizing: border-box;" %>
-<% needs_credit = image.requires_credit? %>
 
 <div style="margin-bottom: 1.5rem;">
   <label class="font-sans" style="<%= label_style %>">License</label>
@@ -12,25 +12,38 @@
   </select>
 </div>
 
-<div id="credit-fields" style="<%= "display: none;" unless needs_credit %> margin-bottom: 1.5rem; padding: 1rem; background: white; border: 1.5px solid #e2ddd8; border-radius: 1rem;">
-  <p class="font-sans" style="font-size: 0.8rem; color: #888; margin-bottom: 1rem;">CC BY 3.0 requires crediting the artist. Shown as “Photo by <em>name</em>”, linking to their page.</p>
+<div id="cc-by-fields" style="<%= "display: none;" unless image.cc_by? %> margin-bottom: 1.5rem; padding: 1rem; background: white; border: 1.5px solid #e2ddd8; border-radius: 1rem;">
+  <p class="font-sans" style="font-size: 0.8rem; color: #888; margin-bottom: 1rem;">CC BY 3.0 requires crediting the artist.</p>
 
-  <div style="margin-bottom: 1rem;">
-    <label class="font-sans" style="<%= label_style %>" for="author-name">Artist name</label>
-    <input type="text" id="author-name" name="pose_image[author_name]" value="<%= image.author_name %>"
-           placeholder="e.g. Jane Doe" style="<%= input_style %>" <%= "required" if needs_credit %>>
-  </div>
+  <label class="font-sans" style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: #1a1a1a; cursor: pointer;">
+    <input type="hidden" name="pose_image[credit_on_photo]" value="0">
+    <input type="checkbox" id="credit-on-photo" name="pose_image[credit_on_photo]" value="1" onchange="toggleCreditFields()"
+           <%= "checked" if image.credit_on_photo? %> style="width: 1.1rem; height: 1.1rem;">
+    Credit already printed on the photo
+  </label>
 
-  <div>
-    <label class="font-sans" style="<%= label_style %>" for="author-url">Artist link</label>
-    <input type="url" id="author-url" name="pose_image[author_url]" value="<%= image.author_url %>"
-           placeholder="https://..." style="<%= input_style %>" <%= "required" if needs_credit %>>
+  <div id="credit-fields" style="<%= "display: none;" unless image.requires_credit? %> margin-top: 1.25rem;">
+    <p class="font-sans" style="font-size: 0.8rem; color: #888; margin-bottom: 1rem;">Shown on the drawing screen as “Photo by <em>name</em>”, linking to their page.</p>
+
+    <div style="margin-bottom: 1rem;">
+      <label class="font-sans" style="<%= label_style %>" for="author-name">Artist name</label>
+      <input type="text" id="author-name" name="pose_image[author_name]" value="<%= image.author_name %>"
+             placeholder="e.g. Jane Doe" style="<%= input_style %>" <%= "required" if image.requires_credit? %>>
+    </div>
+
+    <div>
+      <label class="font-sans" style="<%= label_style %>" for="author-url">Artist link</label>
+      <input type="url" id="author-url" name="pose_image[author_url]" value="<%= image.author_url %>"
+             placeholder="https://..." style="<%= input_style %>" <%= "required" if image.requires_credit? %>>
+    </div>
   </div>
 </div>
 
 <script>
   function toggleCreditFields() {
-    var needsCredit = document.getElementById("license-select").value === "cc_by_3";
+    var ccBy = document.getElementById("license-select").value === "cc_by_3";
+    var needsCredit = ccBy && !document.getElementById("credit-on-photo").checked;
+    document.getElementById("cc-by-fields").style.display = ccBy ? "block" : "none";
     document.getElementById("credit-fields").style.display = needsCredit ? "block" : "none";
     ["author-name", "author-url"].forEach(function(id) { document.getElementById(id).required = needsCredit; });
   }

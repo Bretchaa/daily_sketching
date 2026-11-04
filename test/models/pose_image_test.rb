@@ -31,6 +31,19 @@ class PoseImageTest < ActiveSupport::TestCase
     assert_nil image.author_url
   end
 
+  test "CC BY with the credit printed on the photo needs no artist details and no on-screen credit" do
+    image = PoseImage.create!(theme: "figures", path: "poses/figures/DSC_0305.jpg", license: "cc_by_3", credit_on_photo: true,
+                              author_name: "Ignored", author_url: "https://ignored.example")
+    refute image.requires_credit?
+    assert_nil image.author_name
+    assert_nil PoseImage.needing_credit_for("#{DailyPicker::R2_BASE_URL}/#{image.path}")
+  end
+
+  test "'printed on photo' only applies to CC BY" do
+    image = PoseImage.create!(theme: "figures", path: "poses/figures/x.jpg", license: "cc0", credit_on_photo: true)
+    refute image.credit_on_photo?
+  end
+
   test "rejects unknown licenses" do
     refute PoseImage.new(theme: "figures", path: "poses/figures/x.jpg", license: "cc_by_nc").valid?
   end

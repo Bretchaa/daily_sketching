@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_04_145731) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_04_153106) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -62,6 +62,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_145731) do
 
   create_table "pose_images", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.boolean "credit_on_photo", default: false, null: false
     t.string "author_name"
     t.string "author_url"
     t.string "license", default: "cc0", null: false
