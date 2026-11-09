@@ -23,12 +23,14 @@ class DrawingsController < ApplicationController
       uploaded = @my_submission&.image&.attached?
 
       if current_user
+        # Only a newly earned shield is celebrated here. A shield spent to
+        # cover yesterday is not mentioned: once today's drawing is done,
+        # yesterday doesn't matter (the home page tells the user about it
+        # before they draw).
         shields_earned = current_user.sync_shields!
-        shields_spent = current_user.shields_spent
-        if shields_earned.positive? || shields_spent.positive?
+        if shields_earned.positive?
           session[:pending_shield_feedback] = {
             "earned" => shields_earned,
-            "spent" => shields_spent,
             "date" => Date.current.iso8601
           }
         end
@@ -46,13 +48,11 @@ class DrawingsController < ApplicationController
       feedback = session[:pending_shield_feedback]
       if (uploaded || @skipped) && feedback && feedback["date"] == Date.current.iso8601
         @shields_earned = feedback["earned"].to_i
-        @shields_spent = feedback["spent"].to_i
       else
         session.delete(:pending_shield_feedback) if feedback && feedback["date"] != Date.current.iso8601
         @shields_earned = 0
-        @shields_spent = 0
       end
-      @show_shield_pill = @shields_earned.positive? || @shields_spent.positive?
+      @show_shield_pill = @shields_earned.positive?
       submission_ids = @submissions.map(&:id)
       if current_user
         @my_cheers = current_user.cheers.where(submission_id: submission_ids).index_by(&:submission_id)

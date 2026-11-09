@@ -255,7 +255,7 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     refute_match "streak shield", response.body
   end
 
-  test "a day that gets bridged by a shield shows the saved-streak pill and message" do
+  test "a day that gets bridged by a shield does not mention it on the success page" do
     @user.update!(restart_shield_granted: true, shields_count: 1)
     upload_drawing_for @user, challenge_for(Date.current - 2) # yesterday was missed
     sign_in_as @user
@@ -265,6 +265,7 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     get done_path
 
     assert_response :success
-    assert_match "A streak shield saved your streak!", response.body
+    refute_match "streak shield", response.body
+    refute_match "shield</span>", response.body
   end
 end
