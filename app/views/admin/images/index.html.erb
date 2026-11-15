@@ -82,6 +82,16 @@
                  display:flex;align-items:center;justify-content:center;">
               <span class="check-mark" style="display:none;color:white;font-size:0.7rem;line-height:1;">✓</span>
             </div>
+            <%# Full screen button: shows the whole image big, to draw from it %>
+            <button type="button" title="Full screen" aria-label="Show full screen"
+                    onclick="event.stopPropagation(); openFullscreen('<%= j img.url %>')"
+                    style="position:absolute;top:0.4rem;right:0.4rem;z-index:2;width:1.9rem;height:1.9rem;border-radius:50%;
+                           border:none;background:rgba(0,0,0,0.45);color:white;cursor:pointer;padding:0;
+                           display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+              </svg>
+            </button>
             <div style="height:12rem;background:#ede8e2;overflow:hidden;">
               <img src="<%= img.url %>" style="width:100%;height:100%;object-fit:cover;object-position:center top;" loading="lazy">
             </div>
@@ -153,6 +163,15 @@
           style="font-size:0.8rem;font-weight:600;padding:0.35rem 0.75rem;border-radius:0.6rem;border:none;background:transparent;color:#aaa;cursor:pointer;margin-left:auto;">Deselect all</button>
 </div>
 
+<%# Full screen viewer (hidden until an image's full screen button is tapped) %>
+<div id="fullscreen-viewer" style="display:none;position:fixed;inset:0;z-index:1000;background:#111;
+     align-items:center;justify-content:center;">
+  <img id="fullscreen-img" alt="" style="max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;">
+  <button type="button" onclick="closeFullscreen()" aria-label="Close full screen" class="font-sans"
+          style="position:absolute;top:max(1rem, env(safe-area-inset-top));right:1rem;width:2.75rem;height:2.75rem;border-radius:50%;
+                 border:none;background:rgba(255,255,255,0.15);color:white;font-size:1.3rem;line-height:1;cursor:pointer;">✕</button>
+</div>
+
 <%# Hidden form for bulk actions %>
 <%= form_with url: bulk_action_admin_images_path, method: :post, id: "bulk-form", data: { turbo: false } do |f| %>
   <input type="hidden" name="action_type" id="bulk-action-type">
@@ -165,6 +184,42 @@
 
 <script>
   var selected = new Set();
+
+  // Full screen viewer. Shows the image in an overlay that covers the page,
+  // and also asks the browser for real full screen (hides the address bar)
+  // where supported, e.g. iPad and desktop. Closes with the ✕ or Escape.
+  function openFullscreen(url) {
+    var viewer = document.getElementById("fullscreen-viewer");
+    document.getElementById("fullscreen-img").src = url;
+    viewer.style.display = "flex";
+    var request = viewer.requestFullscreen || viewer.webkitRequestFullscreen;
+    if (request) {
+      try {
+        var result = request.call(viewer);
+        if (result && result.catch) result.catch(function() {});
+      } catch (e) {}
+    }
+  }
+
+  function closeFullscreen() {
+    document.getElementById("fullscreen-viewer").style.display = "none";
+    document.getElementById("fullscreen-img").removeAttribute("src");
+    var inFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (inFullscreen && exit) exit.call(document);
+  }
+
+  // If the user leaves browser full screen (Escape key, swipe), close the viewer too.
+  function onFullscreenChange() {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      document.getElementById("fullscreen-viewer").style.display = "none";
+    }
+  }
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") closeFullscreen();
+  });
 
   function handleCardClick(event, card) {
     var id = card.dataset.id;
