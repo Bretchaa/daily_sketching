@@ -7,6 +7,13 @@ class Admin::ImagesControllerTest < ActionDispatch::IntegrationTest
     @file = fixture_file_upload("drawing.jpg", "image/jpeg")
   end
 
+  test "image list has a copy button next to each image name" do
+    image = PoseImage.first
+    get admin_images_path, headers: @auth
+    assert_response :success
+    assert_select "button[aria-label='Copy image name'][onclick*=?]", image.filename
+  end
+
   test "upload form offers the license choice" do
     get new_admin_image_path, headers: @auth
     assert_response :success

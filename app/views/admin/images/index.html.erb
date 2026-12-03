@@ -96,7 +96,16 @@
               <img src="<%= img.url %>" style="width:100%;height:100%;object-fit:cover;object-position:center top;" loading="lazy">
             </div>
             <div style="padding:0.6rem 0.75rem;">
-              <p class="font-sans" style="font-size:0.7rem;color:#1a1a1a;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:0.3rem;" title="<%= img.filename %>"><%= img.filename %></p>
+              <%# Image name + small copy button (copies the name; clicking it doesn't select the card) %>
+              <div style="display:flex;align-items:center;gap:0.3rem;margin-bottom:0.3rem;">
+                <p class="font-sans" style="font-size:0.7rem;color:#1a1a1a;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;" title="<%= img.filename %>"><%= img.filename %></p>
+                <button type="button" title="Copy name" aria-label="Copy image name"
+                        onclick="event.stopPropagation(); copyImageName(this, '<%= j img.filename %>')"
+                        style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:1.4rem;height:1.4rem;padding:0;border:none;border-radius:0.35rem;background:#f3f0ea;color:#555;cursor:pointer;">
+                  <svg class="icon-copy" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  <svg class="icon-copied" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#2d6a2d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+              </div>
               <div style="display:flex;flex-wrap:wrap;gap:0.2rem;margin-bottom:0.5rem;">
                 <span style="font-size:0.65rem;background:#f0ece6;color:#666;padding:0.1rem 0.4rem;border-radius:999px;" class="font-sans"><%= img.theme.tr("_"," ") %></span>
                 <% img.tags_array.each do |tag| %>
@@ -183,6 +192,25 @@
 <% end %>
 
 <script>
+  // Copy an image name to the clipboard, show a check for a moment
+  function copyImageName(btn, name) {
+    var done = function() {
+      btn.querySelector(".icon-copy").style.display = "none";
+      btn.querySelector(".icon-copied").style.display = "block";
+      setTimeout(function() {
+        btn.querySelector(".icon-copy").style.display = "block";
+        btn.querySelector(".icon-copied").style.display = "none";
+      }, 1200);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(name).then(done);
+    } else {
+      var field = document.createElement("textarea");
+      field.value = name; document.body.appendChild(field); field.select();
+      document.execCommand("copy"); field.remove(); done();
+    }
+  }
+
   var selected = new Set();
 
   // Full screen viewer. Shows the image in an overlay that covers the page,
