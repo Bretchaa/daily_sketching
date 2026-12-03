@@ -91,6 +91,42 @@ class UserTest < ActiveSupport::TestCase
     assert_equal 0, @user.streak
   end
 
+  test "sync_shields! spends nothing after a long break: there's no streak left to save" do
+    @user.update!(shields_count: 1, restart_shield_granted: true)
+    @user.submissions.create!(challenge: challenge_for(Date.current - 60)) # last drawing 2 months ago
+    @user.submissions.create!(challenge: challenge_for(Date.current))      # comes back today
+
+    @user.sync_shields!
+
+    assert_equal 0, @user.shield_uses.count
+    assert_equal 0, @user.shields_spent
+    assert_equal 1, @user.streak
+    assert_operator @user.shields_count, :>=, 1, "the shield is kept"
+  end
+
+  test "sync_shields! spends nothing when the gap is longer than the shields available" do
+    @user.update!(shields_count: 1, restart_shield_granted: true)
+    @user.submissions.create!(challenge: challenge_for(Date.current - 4))
+    @user.submissions.create!(challenge: challenge_for(Date.current - 3)) # missed the last 2 days, only 1 shield
+
+    @user.sync_shields!
+
+    assert_equal 0, @user.shield_uses.count
+    assert_equal 1, @user.shields_count
+  end
+
+  test "sync_shields! covers a 2-day gap with 2 shields" do
+    @user.update!(shields_count: 2, restart_shield_granted: true)
+    @user.submissions.create!(challenge: challenge_for(Date.current - 4))
+    @user.submissions.create!(challenge: challenge_for(Date.current - 3))
+
+    @user.sync_shields!
+
+    assert_equal 2, @user.shield_uses.count
+    assert_equal 0, @user.shields_count
+    assert_equal 4, @user.streak
+  end
+
   test "shield_holding_streak? is true the day after a shield bridged a gap, before today is drawn" do
     @user.update!(shields_count: 1, restart_shield_granted: true)
     @user.submissions.create!(challenge: challenge_for(Date.current - 3))

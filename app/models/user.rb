@@ -93,18 +93,25 @@ class User < ApplicationRecord
     covered = drawn | shield_uses.pluck(:date).to_set
     earliest_drawn = drawn.min
 
-    # Walk backward from yesterday, spending a shield on every gap day we can
-    # still afford. Today is never touched here, since it isn't over yet, and
-    # we never walk earlier than the user's first-ever drawing.
+    # Shields only protect a real streak. Find the missed days right before today (today is never
+    # touched, it isn't over yet). Spend shields only if there was a streak before that gap
+    # (a drawn or shielded day) AND there are enough shields to cover the whole gap.
+    # Otherwise spend nothing: there's no streak to save, so the user keeps their shields.
+    gap = []
     day = Date.yesterday
-    until covered.include?(day)
-      break if day < earliest_drawn
-      break if shields_count <= 0
-      shield_uses.create!(date: day)
-      covered << day
-      self.shields_count -= 1
-      @shields_spent += 1
+    until covered.include?(day) || day < earliest_drawn
+      gap << day
       day -= 1
+    end
+    streak_before_gap = covered.include?(day)
+
+    if gap.any? && streak_before_gap && gap.size <= shields_count
+      gap.each do |missed|
+        shield_uses.create!(date: missed)
+        covered << missed
+      end
+      self.shields_count -= gap.size
+      @shields_spent = gap.size
     end
 
     streak_length = run_length(covered)
